@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="How Cohen Nordgren explores AI through prompt experiments, automation, and responsible use.">
+        <title>How I Explore AI | Cohen Nordgren</title>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&amp;family=Varela+Round&amp;display=swap">
+        <link rel="stylesheet" href="css/scratch.css">
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="header-content">
+                <a class="site-name" href="index.html">Cohen Nordgren</a>
+                <button class="menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button>
+                <nav class="primary-nav" id="site-navigation" aria-label="Main navigation">
+                    <ul class="nav-links">
+                        <li><a href="index.html#about">About</a></li>
+                        <li><a href="index.html#projects">Experience</a></li>
+                        <li><a href="index.html#resume">Résumé</a></li>
+                        <li><a href="fromscratch.html" aria-current="page">Explore AI</a></li>
+                        <li><a href="index.html#signup">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <section class="intro" aria-labelledby="page-title">
+                <div class="page-width">
+                    <h1 id="page-title">How I Explore AI</h1>
+                    <p>My interest in AI has grown through student outreach at BYU and introducing students to Perplexity’s Comet browser. I’m curious about how better prompts can improve an answer, where automation can save time, and when it’s worth going back to the original sources.</p>
+                    <div class="intro-actions">
+                        <a class="jump-link" href="#ai-data">Jump to the dashboard</a>
+                        <a class="jump-link game-link" href="ai-app.html">Play CEO Simulator</a>
+                    </div>
+                    <img class="intro-image" src="assets/img/ai-processor.jpg" width="1650" height="550" alt="A silver processor marked AI on a dark circuit board">
+                </div>
+            </section>
+
+            <div class="page-width content-grid">
+                <div class="section-panel" id="experiments">
+                    <h2>What I Like to Try</h2>
+                    <ol class="experiment-list">
+                        <li>
+                            <strong>Compare prompts.</strong> Ask the same question twice and change one thing at a time.
+                            <ul>
+                                <li>Ask for an outline instead of a paragraph.</li>
+                                <li>Add context about the audience and compare the answers.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Try a small workflow.</strong> Turn a set of rough notes into an outline, then use it to decide what still needs work.</li>
+                        <li><strong>Check the answer.</strong> Follow a citation back to its source and see whether it supports the claim.</li>
+                    </ol>
+                </div>
+
+                <div class="section-panel" id="video">
+                    <h2>How the Pieces Fit</h2>
+                    <p>This IBM Technology video explains how AI, machine learning, deep learning, and generative AI relate to each other.</p>
+                    <iframe
+                        class="video-frame"
+                        src="https://www.youtube-nocookie.com/embed/qYNweeDHiyU"
+                        title="IBM Technology explains AI, machine learning, deep learning, and generative AI"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        loading="lazy"
+                        allowfullscreen></iframe>
+                    <a class="media-link" href="https://www.youtube.com/watch?v=qYNweeDHiyU">Watch on YouTube</a>
+                </div>
+
+                <div class="section-panel dashboard" id="ai-data">
+                    <h2>The Global Landscape of Responsible AI</h2>
+                    <p>This Tableau dashboard compares how countries approach responsible AI. Try the country filter to explore measures related to governance, human rights, and what countries can do to put responsible AI into practice.</p>
+                    <p class="dashboard-hint">Scroll across to explore the full dashboard on a narrow screen.</p>
+                    <div class="dashboard-scroll" role="region" aria-label="Scrollable Tableau visualization" tabindex="0">
+                        <iframe
+                            class="tableau-frame"
+                            src="https://public.tableau.com/views/GIRAIDataViz/GIRAI?:embed=y&amp;:showVizHome=no"
+                            title="The Global Landscape of Responsible AI, an interactive Tableau dashboard"
+                            loading="lazy"
+                            allowfullscreen></iframe>
+                    </div>
+                    <a class="media-link" href="https://public.tableau.com/app/profile/nikkiviz/viz/GIRAIDataViz/GIRAI">Open Nikki Perry’s dashboard on Tableau Public</a>
+                </div>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="page-width">
+                <a href="index.html">Back to the portfolio</a>
+            </div>
+        </footer>
+        <script>
+            const siteHeader = document.querySelector('.site-header');
+            const menuToggle = siteHeader.querySelector('.menu-toggle');
+
+            menuToggle.hidden = false;
+            menuToggle.addEventListener('click', () => {
+                const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+                menuToggle.setAttribute('aria-expanded', String(!isOpen));
+            });
+
+            function updateHeader() {
+                siteHeader.classList.toggle('is-scrolled', window.scrollY > 0);
+            }
+
+            window.addEventListener('scroll', updateHeader, { passive: true });
+            updateHeader();
+        </script>
+    </body>
+</html>

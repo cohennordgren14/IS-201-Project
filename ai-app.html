@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Run Mvidia Systems through 20 decisions inspired by NVIDIA’s 2026 chip rollout, leadership crisis, and Senate hearing.">
+    <title>CEO Simulator | Cohen Nordgren</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #111923;
+            --panel: #1a2633;
+            --button: #243747;
+            --border: #4d6877;
+            --text: #fff0d4;
+            --muted: #c0cfd1;
+            --accent: #8bd3c5;
+            --gold: #f2c583;
+            --blue: #9dbfed;
+            --negative: #ffaaa2;
+            --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font: 1rem/1.55 system-ui, sans-serif;
+        }
+
+        a { color: var(--accent); text-underline-offset: 0.2em; }
+        button { font: inherit; cursor: pointer; }
+        [hidden] { display: none !important; }
+        :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+
+        .site-header {
+            background: #0e1722;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .site-bar, .game, .site-footer {
+            width: min(70rem, calc(100% - 2rem));
+            margin-inline: auto;
+        }
+
+        .site-bar {
+            min-height: 4.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 1.5rem;
+        }
+
+        .site-name, .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .site-name { font-size: 1.15rem; font-weight: 700; }
+        .site-name:hover, .nav-links a:hover { color: var(--accent); }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .menu-toggle, .quiet-button {
+            border: 1px solid var(--border);
+            background: transparent;
+            padding: 0.5rem 0.75rem;
+            color: var(--muted);
+        }
+
+        .menu-toggle { display: none; }
+        .menu-toggle:hover, .quiet-button:hover { color: var(--accent); border-color: var(--accent); }
+
+        .game {
+            padding-block: clamp(2rem, 5vw, 4rem);
+        }
+
+        .game-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.6rem;
+        }
+
+        h1, h2, p { margin: 0; }
+
+        h1 {
+            font: 800 clamp(2.25rem, 6.5vw, 4.4rem)/1 var(--mono);
+            letter-spacing: -0.07em;
+            text-transform: uppercase;
+            text-shadow: 3px 3px #356e6d;
+        }
+
+        .game-header p { margin-top: 0.65rem; color: var(--muted); }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            align-items: start;
+            gap: 1.25rem;
+        }
+
+        .monitor, .turn {
+            min-width: 0;
+            overflow-wrap: break-word;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            box-shadow: 4px 4px #0a1018;
+        }
+
+        .monitor-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            font: 700 0.75rem/1.25 var(--mono);
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+
+        .company { display: flex; gap: 0.55rem; align-items: center; }
+        .company-mark {
+            display: inline-grid;
+            grid-template-columns: repeat(3, 4px);
+            gap: 2px;
+        }
+        .company-mark span { display: block; width: 4px; height: 4px; background: var(--accent); }
+        .company-mark span:nth-child(2) { background: transparent; }
+        .location { color: var(--muted); text-align: right; }
+
+        .game-cover, .scene-art {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #151b27;
+        }
+
+        .scene-art { image-rendering: pixelated; }
+
+        .scene-speaker {
+            padding: 0.45rem 0.75rem;
+            border-top: 1px solid var(--border);
+            color: var(--gold);
+            font-size: 0.9rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin: 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat { padding: 0.85rem 0.75rem; }
+        .stat + .stat { border-left: 1px solid var(--border); }
+        .stat dt { color: var(--muted); font: 700 0.69rem/1.3 var(--mono); text-transform: uppercase; }
+        .stat dd { margin: 0.3rem 0 0; font: 700 clamp(1rem, 3.5vw, 1.5rem)/1 var(--mono); color: var(--stat-color); }
+        .stat small { font-size: 0.72rem; color: var(--muted); }
+        .cash { --stat-color: var(--gold); }
+        .trust { --stat-color: var(--accent); }
+        .lead { --stat-color: var(--blue); }
+
+        .stat-bar { display: block; height: 0.38rem; margin-top: 0.6rem; background: #303d40; }
+        .stat-bar span {
+            display: block;
+            width: var(--value, 0%);
+            height: 100%;
+            background: var(--stat-color);
+            transition: width 170ms ease-out;
+        }
+
+        .ceo-status {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.35rem 0.7rem;
+            padding: 0.65rem 0.75rem;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font: 700 0.75rem/1.4 var(--mono);
+        }
+
+        .ceo-status strong { color: var(--text); }
+        .ceo-status [data-role="on-leave"] { color: var(--gold); }
+        .ceo-status [data-role="reinstated"] { color: var(--accent); }
+        .ceo-status [data-role="former"] { color: var(--negative); }
+
+        .turn { padding: clamp(1.15rem, 3.5vw, 2rem); }
+
+        .round-label {
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+            font: 700 0.78rem/1.4 var(--mono);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .turn h2 {
+            font: 700 clamp(1.6rem, 4vw, 2.2rem)/1.15 var(--mono);
+            letter-spacing: -0.04em;
+        }
+
+        .prompt { color: #dce4dc; margin-top: 0.9rem; }
+
+        .decision-result {
+            margin-top: 0.9rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .decision-result:not([hidden]) + .prompt { margin-top: 0.25rem; }
+
+        .brief {
+            margin-top: 1rem;
+            padding: 0.7rem 0.85rem;
+            color: var(--gold);
+            background: #272722;
+            border-left: 3px solid var(--gold);
+            font-size: 0.9rem;
+        }
+
+        .choices { display: grid; gap: 0.55rem; margin-top: 1.25rem; }
+
+        .choice-button {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: start;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            color: var(--text);
+            background: var(--button);
+            text-align: left;
+        }
+
+        .choice-button:hover { border-color: var(--accent); background: #283736; }
+
+        .choice-number {
+            display: grid;
+            place-items: center;
+            width: 1.7rem;
+            height: 1.7rem;
+            background: #0c1415;
+            color: var(--accent);
+            font: 700 0.9rem/1 var(--mono);
+        }
+
+        .choice-label, .choice-copy { display: block; }
+        .choice-copy { margin-top: 0.1rem; font-size: 0.9rem; color: var(--muted); }
+
+        .primary-button {
+            justify-self: start;
+            display: inline-block;
+            padding: 0.7rem 1rem;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #0a201a;
+            font: 800 0.95rem/1.4 var(--mono);
+            box-shadow: 3px 3px #365952;
+        }
+
+        .primary-button:hover { background: #b5e8db; }
+
+        .effects {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin: 0.95rem 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .effects li {
+            padding: 0.25rem 0.45rem;
+            border: 1px solid var(--border);
+            color: var(--accent);
+            font: 700 0.76rem/1.4 var(--mono);
+        }
+
+        .effects .loss { color: var(--negative); }
+        .recap, .sources { margin-top: 1.1rem; color: var(--muted); font-size: 0.9rem; }
+        .recap summary, .sources summary { cursor: pointer; color: var(--text); }
+        .recap ol, .sources ul { margin: 0.6rem 0 0; padding-left: 1.5rem; }
+        .recap li + li, .sources li + li { margin-top: 0.65rem; }
+        .recap strong { display: block; color: var(--text); }
+        .sources { margin-top: 1.5rem; }
+        .sources p { margin-top: 0.65rem; }
+
+        .site-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.5rem 1.5rem;
+            padding-block: 1.15rem 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        @media (width < 62rem) {
+            .menu-toggle:not([hidden]) { display: block; }
+            .menu-toggle:not([hidden])[aria-expanded="false"] + nav { display: none; }
+            .site-bar { padding-block: 0.8rem; }
+            .site-bar nav { flex-basis: 100%; }
+            .nav-links { flex-direction: column; padding-block: 0.25rem; }
+            .nav-links a { display: block; padding-block: 0.25rem; }
+        }
+
+        @media (width < 56rem) {
+            .game { padding-block: 1.5rem 2rem; }
+            .game-header { margin-bottom: 1rem; }
+            .game-layout { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+            .monitor { display: contents; }
+            .scene-panel, .score-panel { background: var(--panel); border: 1px solid var(--border); }
+            .score-panel { grid-row: 1; }
+            .scene-panel { grid-row: 2; }
+            .game-cover, .scene-art { max-height: 34svh; object-fit: contain; }
+            .stats { border-top: 0; }
+            .stat { padding: 0.55rem 0.65rem; }
+            .stat-bar { margin-top: 0.4rem; }
+            .ceo-status { padding: 0.45rem 0.65rem; }
+        }
+
+        @media (width < 56rem) and (height >= 32rem) {
+            .score-panel:has(.ceo-status:not([hidden])) { position: sticky; inset-block-start: 0; z-index: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .stat-bar span { transition: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-bar">
+            <a class="site-name" href="index.html">Cohen Nordgren</a>
+            <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button>
+            <nav id="main-navigation" aria-label="Main navigation">
+                <ul class="nav-links">
+                    <li><a href="index.html#about">About</a></li>
+                    <li><a href="index.html#projects">Experience</a></li>
+                    <li><a href="index.html#resume">Résumé</a></li>
+                    <li><a href="fromscratch.html">Explore AI</a></li>
+                    <li><a href="index.html#signup">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="game">
+        <div class="game-header">
+            <div>
+                <h1>CEO Simulator</h1>
+                <p>Run Mvidia Systems through the AI chip boom and a boardroom crisis.</p>
+            </div>
+            <button class="quiet-button" id="restart" type="button" hidden>Restart game</button>
+        </div>
+
+        <div class="game-layout">
+            <div class="monitor">
+                <div class="scene-panel">
+                    <div class="monitor-heading">
+                        <span class="company">
+                            <span class="company-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+                            Mvidia Systems
+                        </span>
+                        <span class="location" id="location">Cover Art</span>
+                    </div>
+                    <img class="game-cover" id="game-cover" src="assets/img/ceo-simulator-cover.jpg" width="1120" height="671" alt="CEO Simulator cover showing the fictional Mvidia CEO and a dark-haired client toasting at a table overlooking the Shanghai riverfront">
+                        <canvas class="scene-art" id="scene-art" width="448" height="268" role="img" hidden></canvas>
+                        <p class="scene-speaker" id="scene-speaker" hidden></p>
+                </div>
+                <div class="score-panel" id="score-panel">
+                    <dl class="stats" aria-label="Company scores">
+                        <div class="stat cash">
+                            <dt>Cash</dt>
+                            <dd><span id="cash-value">55</span><small>/100</small><span class="stat-bar" aria-hidden="true"><span id="cash-bar"></span></span></dd>
+                        </div>
+                        <div class="stat trust">
+                            <dt>Public trust</dt>
+                            <dd><span id="trust-value">55</span><small>/100</small><span class="stat-bar" aria-hidden="true"><span id="trust-bar"></span></span></dd>
+                        </div>
+                        <div class="stat lead">
+                            <dt>Tech lead</dt>
+                            <dd><span id="lead-value">50</span><small>/100</small><span class="stat-bar" aria-hidden="true"><span id="lead-bar"></span></span></dd>
+                        </div>
+                    </dl>
+                    <p class="ceo-status" id="ceo-status" hidden>Leadership <strong id="role" role="status">You’re CEO</strong></p>
+                </div>
+            </div>
+
+            <section class="turn" id="turn" aria-labelledby="turn-title">
+                <p class="round-label" id="round-label">20 decisions</p>
+                <h2 id="turn-title" tabindex="-1" aria-describedby="prompt">Your first day as CEO</h2>
+                <p class="decision-result" id="decision-result" tabindex="-1" aria-describedby="prompt" hidden></p>
+                <p class="prompt" id="prompt">Your biggest customer is waiting on a new AI rack. In a few weeks, so might Congress. Every run follows your choices through the launch, an investigation, and a final board vote. Use 1, 2, or 3 to choose and Enter to continue.</p>
+                <p class="brief" id="brief" hidden></p>
+                <ul class="effects" id="effects" hidden></ul>
+                <div class="choices" id="choices">
+                    <button class="primary-button" id="start" type="button">Start game</button>
+                </div>
+                <details class="recap" id="recap" hidden>
+                    <summary>Review your decisions</summary>
+                    <ol id="history"></ol>
+                </details>
+                <noscript><p class="brief">Enable JavaScript to play CEO Simulator.</p></noscript>
+            </section>
+        </div>
+
+        <details class="sources">
+            <summary>The NVIDIA events behind the game</summary>
+            <p>The Mvidia campaign is fictional satire inspired by events in November and December 2026.</p>
+            <ul>
+                <li><time datetime="2026-11-08">Nov. 8</time>–<time datetime="2026-11-12">12</time> · NVIDIA opened an independent investigation. Jensen Huang resigned, and CFO Colette Kress took over as interim CEO. <a href="https://nvidianews.nvidia.com/news/statement-from-nvidia-board-of-directors">Board statement</a> · <a href="https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition/">CEO transition</a></li>
+                <li><time datetime="2026-11-17">Nov. 17</time> · NVIDIA reported $115.8 billion in quarterly revenue and said Vera Rubin NVL72 systems had started shipping. <a href="https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027">Earnings release</a></li>
+                <li><time datetime="2026-11-23">Nov. 23</time> · NVIDIA announced Huang’s reinstatement while the independent investigation continued. President Trump said he had spoken with the board and pushed for Huang’s return. <a href="https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director">Board announcement</a> · <a href="https://www.pbs.org/video/november-23-2026-pbs-news-hour-full-episode-1795410005/">PBS NewsHour</a></li>
+                <li><time datetime="2026-11-30">Nov. 30</time> · NVIDIA announced expanded export controls compliance, including plans to require identity and location verification for GPUs at cloud providers outside the U.S. covered by the program. <a href="https://nvidianews.nvidia.com/news/nvidia-announces-expanded-national-security-and-export-controls-compliance-programs">Compliance announcement</a></li>
+                <li><time datetime="2026-12-03">Dec. 3</time>–<time datetime="2026-12-04">4</time> · Huang testified about chip export controls, and NVIDIA filed a notice that its quarterly report would be late. <a href="https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls">Senate hearing</a> · <a href="https://www.kennedy.senate.gov/2026/12/03/kennedy-presses-nvidia-ceo-jensen-huang-on-potential-national-security-risks-ive-seen-this-vampire-movie-before/">Kennedy’s questioning</a> · <a href="https://investor.nvidia.com/financial-info/sec-filings/sec-filings-details/default.aspx?FilingId=19989834">Late filing notice</a></li>
+                <li><time datetime="2026-12-08">Dec. 8</time> · Federal prosecutors unsealed new charges alleging a conspiracy to divert servers with NVIDIA GPUs to China. <a href="https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china">Justice Department announcement</a></li>
+            </ul>
+        </details>
+    </main>
+
+    <div id="game-artwork" hidden>
+        <img id="cast-sprites" src="assets/img/ceo-simulator-full-body.png" alt="">
+        <img id="directional-sprites" src="assets/img/ceo-simulator-directional.png" alt="">
+        <img id="witness-sprite" src="assets/img/ceo-simulator-witness-listening.png" alt="">
+        <img id="senator-sprites" src="assets/img/ceo-simulator-committee-seated.png" alt="">
+        <img id="senator-listening-sprites" src="assets/img/ceo-simulator-committee-listening.png" alt="">
+        <img id="office-lab-art" src="assets/img/ceo-office-lab.jpg" alt="">
+        <img id="dinner-hearing-art" src="assets/img/ceo-dinner-hearing.jpg" alt="">
+        <img id="hearing-art" src="assets/img/ceo-hearing-stage.jpg" alt="">
+        <img id="board-art" src="assets/img/ceo-board-head.jpg" alt="">
+        <img id="interim-board-art" src="assets/img/ceo-board-interim.jpg" alt="">
+        <img id="exit-art" src="assets/img/ceo-elevator-ending.jpg" alt="">
+    </div>
+
+    <footer class="site-footer">
+        <a href="fromscratch.html">Back to Explore AI</a>
+    </footer>
+
+    <script>
+        const statNames = { cash: 'Cash', trust: 'Public trust', lead: 'Tech lead' };
+        const startingScores = { cash: 55, trust: 55, lead: 50 };
+        const minimumCash = 22;
+        const minimumTrust = 43;
+        const returnCash = 32;
+        const returnTrust = 62;
+        const roleLabels = {
+            ceo: 'You’re CEO',
+            'on-leave': 'CFO serving as interim CEO',
+            reinstated: 'You’re back as CEO',
+            former: 'You’re out as CEO'
+        };
+        const locations = {
+            office: ['CEO Office', 'The Mvidia CEO sits in profile, looking at his office terminal.'],
+            lab: ['Chip Lab', 'The Mvidia CEO points toward the diagnostic equipment in the chip lab.'],
+            dinner: ['Client Dinner', 'The Mvidia CEO and a client face each other and raise their glasses in a riverfront restaurant.'],
+            hearing: ['Senate Hearing', 'Mvidia’s founder sits at the witness desk with his feet on the floor, facing the Senate Banking Committee.'],
+            board: ['Boardroom', 'Mvidia’s founder addresses the directors from the head of the table.'],
+            exit: ['Executive Floor', 'The founder waits for the elevator with a box of belongings.']
+        };
+
+        const scenes = {
+            launch: {
+                round: 1, room: 'office', title: 'The AI rack launch',
+                prompt: 'Your new MV-72 system links 72 GPUs in one liquid-cooled rack. A cloud customer wants its order this week, but under sustained load the cooling pumps keep tripping.',
+                choices: [
+                    { id: 'rush', label: 'Ship the full order', hint: 'The customer can start paying this week.', effects: { cash: 17, trust: -8, lead: 12 },
+                      result: 'Sales celebrate. Engineering asks to borrow the celebration budget for replacement pumps.' },
+                    { id: 'pilot', label: 'Run a small pilot', hint: 'Ship to one team and monitor temperatures.', effects: { cash: 6, trust: 7, lead: 5 },
+                      result: 'The customer agrees to a trial. Your engineers finally get logs from a room warmer than their test lab.' },
+                    { id: 'test', label: 'Delay for testing', hint: 'Give engineering two more weeks.', effects: { cash: -10, trust: 12, lead: 7 },
+                      result: 'You miss the quarter’s sales cutoff. The fix works, and your engineers can retire the box fan.' }
+                ],
+                next: 'capacity'
+            },
+
+            capacity: {
+                round: 2, room: 'lab', title: 'Reserve the supply?',
+                prompt: 'You have enough GPU chips for the next rack shipment. You still need high-bandwidth memory and the advanced packaging that joins it to the chips. Your suppliers want deposits to hold both allocations.',
+                choices: [
+                    { id: 'reserve', label: 'Lock in both allocations', hint: 'Pay deposits now to support a full rack rollout.', effects: { cash: -11, lead: 14 },
+                      result: 'You secure the memory and packaging. Finance labels the deposits “exciting” so nobody has to say “expensive.”' },
+                    { id: 'share', label: 'Share an allocation with a partner', hint: 'Split the cost and accept a smaller production run.', effects: { cash: -3, trust: 5, lead: 7 },
+                      result: 'You split the bill and capacity. The contract includes more provisions for Tuesday night than for either company’s shareholders.' },
+                    { id: 'wait', label: 'Keep the cash', hint: 'Wait for the next round of allocations.', effects: { cash: 9, lead: -8 },
+                      result: 'The budget gets breathing room. Operations quietly takes two customers off the delivery calendar.' }
+                ],
+                next: 'qualification'
+            },
+
+            qualification: {
+                round: 3, room: 'lab', title: 'The first installation',
+                prompt: 'The first customer has two data halls. One is ready for liquid cooling. The second still needs extra power and a leak test. The customer’s launch event is booked for Friday.',
+                arrival: game => launchUpdates[game.history.get('launch').id],
+                choices: [
+                    { id: 'repair', label: 'Send a field engineering team', hint: 'Pay for on-site commissioning before both halls go live.', effects: { cash: -6, trust: 6, lead: 2 },
+                      result: 'The field team catches a faulty valve during the leak test. Both halls pass inspection the following week.' },
+                    { id: 'stage', label: 'Bring the ready hall online first', hint: 'Keep Friday’s launch and set a separate acceptance date for the second hall.', effects: { trust: 3 },
+                      result: 'Friday’s event runs on half the planned capacity. The customer gets a working service and a firm date for the rest.' },
+                    { id: 'deadline', label: 'Keep both halls on Friday’s schedule', hint: 'Collect the installation payment sooner and leave less time for callbacks.', effects: { cash: 7, trust: -5 },
+                      result: 'The launch starts on time. The second hall trips its power limit during the demo, and the customer asks about its service credits.' }
+                ],
+                next: 'anchorContract'
+            },
+
+            anchorContract: {
+                round: 4, room: 'office', title: 'The cloud contract',
+                prompt: 'A cloud operator wants several years of rack capacity for AI inference. The guaranteed order could fund your next design. It also gives the customer a discount every time you miss a delivery milestone.',
+                choices: [
+                    { id: 'guarantee', label: 'Guarantee the capacity', hint: 'Take a bigger deposit and accept the delivery penalties.', effects: { cash: 8, trust: -2 },
+                      result: 'The deposit clears. Finance adds a note about service credits to next year’s revenue forecast.' },
+                    { id: 'pilot', label: 'Contract for a single region', hint: 'Use the first installation to decide how quickly to expand.', effects: { cash: 3, trust: 2, lead: 2 },
+                      result: 'The operator books one region and assigns an engineer to confirm a second site.' },
+                    { id: 'software', label: 'Improve inference on installed racks', hint: 'Spend on scheduling software so existing customers can serve more requests per rack.', effects: { cash: -4, trust: 3, lead: 6 },
+                      result: 'The operator serves more requests from its existing floor. The capacity contract stays open.' }
+                ],
+                next: 'dinner'
+            },
+
+            dinner: {
+                round: 5, room: 'dinner', title: 'Dinner with a side of due diligence',
+                prompt: 'Over dinner in Shanghai, a cloud executive you know personally offers Mvidia its biggest order yet. Their reseller can name the buyer on the invoice, but the paperwork omits the company that will operate the racks and where they’ll go.',
+                choices: [
+                    { id: 'review', label: 'Disclose the connection and refer the deal', hint: 'Let compliance verify the final customer and location.', effects: { cash: -4, trust: 11 },
+                      result: 'Compliance holds the order. For the first time all evening, the only thing being passed around the table is bread.' },
+                    { id: 'public', label: 'Offer a pilot at a verified site', hint: 'Keep the larger order on hold until the paperwork is complete.', effects: { cash: 7, trust: 4 },
+                      result: 'The customer agrees to a small pilot at a site your team can inspect. Sales asks if “small” can go in a smaller font.' },
+                    { id: 'fast-track', label: 'Accept the reseller’s paperwork', hint: 'Book the deposit before the quarter closes.', effects: { cash: 19, trust: -13 },
+                      result: 'The customer pays a deposit. Your shipping team still has a blank field for the final destination.' }
+                ],
+                next: 'shipmentRecords'
+            },
+
+            shipmentRecords: {
+                round: 6, room: 'office', title: 'Whose racks are these?',
+                prompt: 'The overseas deal comes back across your desk. The customer list and the warehouse manifest use different company names. Dispatch wants instructions before the weekend.',
+                choices: [
+                    { id: 'match', label: 'Match serial numbers to approved sites', hint: 'Put operations and compliance on the same checklist.', effects: { cash: -4, trust: 5 },
+                      result: 'Operations can now trace individual racks. Compliance sets aside the ones whose site records need a second look.' },
+                    { id: 'hold', label: 'Put the entire order on hold', hint: 'Ask for a signed destination list before clearing any more racks.', effects: { cash: -5, trust: 6 },
+                      result: 'The customer leaves three messages before lunch. The racks stay where the board can account for them.' },
+                    { id: 'delegate', label: 'Leave the reconciliation to the reseller', hint: 'Keep the cleared shipments moving while the reseller explains the discrepancy.', effects: { cash: 5, trust: -5 },
+                      result: 'The reseller emails back a clean spreadsheet. Your own team still hasn’t verified the destinations.' }
+                ],
+                next: 'headline'
+            },
+
+            headline: {
+                round: 7, room: 'office', title: 'The photo gets out',
+                prompt: 'A reporter sends you the dinner photo and asks when you told the directors about your connection to the executive. You have an hour before the story goes live.',
+                choices: [
+                    { id: 'timeline', label: 'Give the board and reporter a timeline', hint: 'Share the dates you can document and identify the records still under review.', effects: { cash: -2, trust: 6 },
+                      result: 'The article includes the dates you verified. The board still has questions, but it hears about them from you first.' },
+                    { id: 'acknowledge', label: 'Acknowledge the meeting and ask for time', hint: 'Give counsel time to check the order and the expense report.', effects: { trust: 2 },
+                      result: 'The reporter prints your request for more time. The directors want a briefing before markets open.' },
+                    { id: 'minimize', label: 'Call it a routine dinner', hint: 'Keep the response short and try to reassure customers.', effects: { cash: 3, trust: -6 },
+                      result: 'The reporter publishes the photo beside your one-line statement. A director forwards the headline without a subject line.' }
+                ],
+                next: 'investigation'
+            },
+
+            investigation: {
+                round: 8, room: 'board', title: 'The board opens an investigation',
+                prompt: 'Directors hire outside counsel to review your relationship with the customer and the company’s export checks. They want to know who should run Mvidia while counsel works.',
+                choices: [
+                    { id: 'leave', label: 'Step down and turn over your records', hint: 'The CFO takes over while directors review your conduct.', effects: { cash: -6, trust: 9 }, role: 'on-leave',
+                      result: 'The board accepts your resignation and names the CFO interim CEO. By lunch, she’s running the launch, the investigation, and the earnings rehearsal.' },
+                    { id: 'review', label: 'Cooperate and ask to stay', hint: 'Let the directors weigh the deal and your credibility.', effects: { cash: -4, trust: 6 },
+                      role: game => game.history.get('dinner').id === 'fast-track' || game.stats.trust < 52 ? 'on-leave' : 'ceo',
+                      result: game => game.role === 'on-leave'
+                          ? 'You turn over the records. The directors ask you to step aside anyway and hand the keys to the CFO.'
+                          : 'Directors let you stay and give outside counsel a direct line to the board.' },
+                    { id: 'deflect', label: 'Put the responsibility on sales', hint: 'Try to keep your job by pointing to the reseller contract.', effects: { cash: 4, trust: -14 }, role: 'on-leave',
+                      result: 'The directors ask for the approval email. It has your name at the top. The CFO will lead while the board sorts it out.' }
+                ],
+                next: 'earnings'
+            },
+
+            earnings: {
+                round: 9, room: 'board', title: 'A record quarter, an awkward call',
+                prompt: game => game.role === 'on-leave'
+                    ? 'The interim CEO has to explain a record quarter and an open investigation in the same call. She asks you for one recommendation about which promises Mvidia can keep.'
+                    : 'Mvidia just posted a record quarter. The first analyst wants rack delivery dates. The second wants to know whether outside counsel has started interviewing directors.',
+                arrival: game => capacityUpdates[game.history.get('capacity').id],
+                choices: [
+                    { id: 'spend', label: 'Fund the next rack generation', hint: 'Protect engineering’s schedule at the cost of near-term margins.', effects: { cash: -10, trust: 4, lead: 12 },
+                      result: 'The company sticks to a published roadmap. Engineering still insists that “next generation” is a product, not a delivery date.' },
+                    { id: 'contracts', label: 'Give customers dates you can meet', hint: 'Book orders against verified supply and approved sites.', effects: { cash: 15, trust: 5 },
+                      result: 'The order book is smaller than the sales deck, and every line has a real ship date.' },
+                    { id: 'hype', label: 'Announce a faster ramp', hint: 'Bring in deposits against a bigger production target.', effects: { cash: 18, trust: -11, lead: 3 },
+                      result: 'Deposits arrive. Operations gets a new delivery calendar with several weekends circled in red.' }
+                ],
+                next: 'outsideCounsel'
+            },
+
+            outsideCounsel: {
+                round: 10, room: 'board', title: 'What goes to outside counsel?',
+                prompt: 'Outside counsel requests the original deal documents and messages, including ones that could make management look bad. Several deliveries are still waiting for approval.',
+                choices: [
+                    { id: 'preserve', label: 'Preserve and turn over the full file', hint: 'Fund an independent review and let counsel interview your team.', effects: { cash: -5, trust: 6 },
+                      result: 'Counsel builds a timeline from the original records. Employees get a direct line to the independent directors.' },
+                    { id: 'scope', label: 'Agree on a written review schedule', hint: 'Preserve the records and protect ordinary deliveries by setting deadlines for the review.', effects: { cash: -2, trust: 3 },
+                      result: 'Counsel takes custody of the key records and gives compliance written clearance criteria for ordinary orders.' },
+                    { id: 'narrow', label: 'Ask counsel to focus on one order', hint: 'Limit the expense and keep the wider rollout on schedule.', effects: { cash: 4, trust: -6 },
+                      result: 'The directors question why counsel’s first sample excludes several large deals with the same approval chain.' }
+                ],
+                next: game => game.role === 'on-leave' ? 'whiteHouse' : 'oversight'
+            },
+
+            whiteHouse: {
+                round: 11, room: 'board', title: 'The White House wants a briefing',
+                prompt: 'The president’s staff asks whether your return would help keep Mvidia’s U.S. AI projects on schedule. The directors have a vote coming up. You can ask the president to make your case directly to the board.',
+                choices: [
+                    { id: 'call', label: 'Ask the president to call the board', hint: 'His backing can sway directors. Congress is likely to ask what was said.', effects: { trust: -6 }, pressure: 1,
+                      role: game => game.stats.trust >= 43 && game.stats.cash >= 30 ? 'reinstated' : 'on-leave',
+                      result: game => {
+                          const call = 'The president joins by speakerphone and urges the directors to bring you back. ';
+                          if (game.role === 'reinstated') return call + 'They vote to reinstate you and keep the independent investigation open.';
+                          return call + (game.stats.cash < 30
+                              ? 'The directors keep the interim CEO in charge to protect Mvidia’s cash.'
+                              : 'The directors say your return would further damage public trust and keep the interim CEO in charge.');
+                      } },
+                    { id: 'committee', label: 'Propose independent oversight', hint: 'Make the case to directors yourself and give them control of export reviews.', effects: { cash: -6, trust: 10 },
+                      role: game => game.stats.trust >= 70 && game.stats.cash >= 36 ? 'reinstated' : 'on-leave',
+                      result: game => game.role === 'reinstated'
+                          ? 'The directors reinstate you after securing an independent export committee and regular reports from outside counsel.'
+                          : 'The directors approve the committee. They’ll reconsider your return once it has reviewed the records.' },
+                    { id: 'wait', label: 'Let the interim CEO keep working', hint: 'Turn down the briefing and put your time into the investigation.', effects: { cash: -3, trust: 6 },
+                      result: 'You send counsel the documents they requested. The interim CEO stays in charge, and the directors agree to revisit your status after the filing.' }
+                ],
+                next: 'fleetChecks'
+            },
+
+            oversight: {
+                round: 11, room: 'office', title: 'Can you verify the customer’s racks?',
+                prompt: 'Your board wants proof that delivered GPUs are still with the approved customers. Operations can match serial numbers to deployment sites, but some customers expect the company to stay out of their data centers.',
+                choices: [
+                    { id: 'verify', label: 'Verify where the GPUs are deployed', hint: 'Pay to confirm the equipment and location after delivery.', effects: { cash: -6, trust: 9 },
+                      result: 'Site checks begin. One customer sends three spreadsheets before sending the address.' },
+                    { id: 'pilot', label: 'Start with distributors selling to multiple cloud operators', hint: 'Focus the first round of checks where the records are hardest to verify.', effects: { cash: -2, trust: 5 },
+                      result: 'The first checks give compliance a way to match serial numbers to sites. Several other customers are still awaiting review.' },
+                    { id: 'defer', label: 'Rely on customer attestations for now', hint: 'Keep shipments moving while the team plans site checks.', effects: { cash: 7, trust: -8 },
+                      result: 'The paperwork is complete. A reporter wants to know whether anyone has actually visited the addresses on it.' }
+                ],
+                next: 'fleetChecks'
+            },
+
+            fleetChecks: {
+                round: 12, room: 'lab', title: 'Follow the serial numbers',
+                prompt: 'A customer says its racks never moved. Your verification team can compare serial numbers with the approved addresses, though two buyers say an inspection would delay their launches.',
+                brief: game => game.history.get('shipmentRecords').id === 'delegate'
+                    ? 'Your team is starting with the reseller’s spreadsheet and has to rebuild the shipment trail.'
+                    : 'Your earlier records give the verification team a starting point for checking the disputed racks.',
+                choices: [
+                    { id: 'inspect', label: 'Verify both sites in person', hint: 'Spend more and get independent evidence for Congress.', effects: { cash: -6, trust: 7 },
+                      result: 'Inspectors confirm the authorized equipment at one site and flag missing records at the other.' },
+                    { id: 'sample', label: 'Inspect the site with missing records', hint: 'Put your available team on the least certain deliveries.', effects: { cash: -3, trust: 4 },
+                      result: 'Your inspectors flag two racks for a second check. The better-documented site keeps its launch date.' },
+                    { id: 'attest', label: 'Accept a fresh customer attestation', hint: 'Avoid delays and use the buyer’s written confirmation for now.', effects: { cash: 5, trust: -6 },
+                      result: 'The customers meet their deadlines. Counsel marks site verification as an open issue.' }
+                ],
+                next: 'prepare'
+            },
+
+            prepare: {
+                round: 13, room: 'office', title: 'Prepare for Capitol Hill',
+                prompt: 'Congress wants to know who owns the GPUs, who uses them, and who signed off. Counsel gives you one rehearsal before the company has to respond.',
+                choices: [
+                    { id: 'records', label: 'Rehearse only what you can document', hint: 'Make a short list of answers and a second list of gaps.', effects: { cash: -2, trust: 5 },
+                      result: 'You go in with dates, names, and three questions you can promise to answer in writing.' },
+                    { id: 'expert', label: 'Bring your compliance lead', hint: 'Share the work with the person who actually checked the records.', effects: { cash: -3, trust: 4 },
+                      result: 'Counsel adds the compliance lead to the response. You have someone who can explain the dispatch logs without guessing.' },
+                    { id: 'talking-points', label: 'Stick to the prepared statement', hint: 'Keep the response consistent and leave the follow-ups for later.', effects: { cash: 2, trust: -3 }, pressure: 1,
+                      result: 'Your first rehearsal goes smoothly. The first unscripted question goes less smoothly.' }
+                ],
+                next: game => game.history.has('whiteHouse') || game.history.get('oversight').id === 'defer'
+                    ? 'hearingTracking' : 'audit'
+            },
+
+            audit: {
+                round: 14, room: 'office', title: 'The records request',
+                prompt: 'The Senate committee asks Mvidia for its export records. Your compliance team has the dinner timeline and a batch of shipping records. How much can you verify by the deadline?',
+                choices: [
+                    { id: 'publish', label: 'Release independently verified records', hint: 'Put outside auditors on the receipts and shipment logs.', effects: { cash: -6, trust: 12 },
+                      result: 'The committee gets a verified timeline. The dinner receipt only makes an appearance for the tiramisu.' },
+                    { id: 'limits', label: 'Report what the records confirm', hint: 'List the checks still underway and when they’ll be done.', effects: { cash: 1, trust: 5 },
+                      result: 'The committee accepts the first batch and asks for two specific follow-ups.' },
+                    { id: 'brief', label: 'Send the company’s standard policy', hint: 'Save your staff’s time and let the policy speak for itself.', effects: { cash: 7, trust: -7 },
+                      result: 'The committee asks for the actual shipment logs. Counsel starts a folder called “Second Request.”' }
+                ],
+                next: 'staffInterview'
+            },
+
+            staffInterview: {
+                round: 15, room: 'office', title: 'An interview behind closed doors',
+                prompt: 'Committee staff are satisfied with your first batch of records. They ask why sales signed the overseas order before the compliance team had issued its final review.',
+                choices: [
+                    { id: 'own', label: 'Describe who approved each step', hint: 'Give investigators the timeline and identify management’s role.', effects: { cash: -3, trust: 6 },
+                      result: 'The staff can follow the decision from the purchase order through the final clearance.' },
+                    { id: 'distinguish', label: 'Explain when approval became binding', hint: 'Use the contract and the dispatch log to show when Mvidia took on the obligation.', effects: { trust: 3 },
+                      result: 'The staff ask to compare one exception with the rest of the warehouse records.' },
+                    { id: 'delegate', label: 'Ask staff to interview the salesperson', hint: 'Keep your answer narrow and leave the detailed timeline to sales.', effects: { cash: 2, trust: -5 },
+                      result: 'The staff add the salesperson and two members of compliance to the interview list.' }
+                ],
+                next: 'writtenCommitment'
+            },
+
+            writtenCommitment: {
+                round: 16, room: 'office', title: 'One answer in writing',
+                prompt: 'The committee sends one last question. If another shipment’s approved destination changes, who has the authority to stop it?',
+                choices: [
+                    { id: 'compliance', label: 'Give compliance the power to stop shipments', hint: 'Give the compliance chief a direct line to the directors.', effects: { cash: -4, trust: 7 },
+                      result: 'The board circulates a policy with a name, a deadline, and a rule for lifting a hold.' },
+                    { id: 'dual', label: 'Require two independent approvals', hint: 'Give operations and compliance separate sign-offs.', effects: { cash: -2, trust: 5 },
+                      result: 'Dispatch gets two clearance fields. A single unchecked field is enough to stop a rack.' },
+                    { id: 'existing', label: 'Keep the current approval chain', hint: 'Preserve delivery speed and promise to revisit the process next quarter.', effects: { cash: 4, trust: -6 },
+                      result: 'The committee asks for the date of the next review and keeps the question open.' }
+                ],
+                next: 'filing'
+            },
+
+            hearingTracking: {
+                round: 14, room: 'hearing', title: 'Called before Congress',
+                hearing: { speaker: 'warren', name: 'Senator Warren' },
+                brief: game => game.history.get('whiteHouse')?.id === 'call'
+                    ? 'Senators want the records of the president’s call with the board. They also want to know where Mvidia’s GPUs ended up.'
+                    : 'The committee summons you to answer for decisions you made as CEO. Your staff finds you a seat with three microphones and nowhere to put your coffee.',
+                prompt: 'Senator Warren holds up a shipment manifest. “This tells us who paid. Can you tell us who’s using the chips and where they’re running?”',
+                choices: [
+                    { id: 'logs', label: 'Turn over the shipment logs', hint: '“Here’s what the records show. I’ll have the gaps audited.”', effects: { cash: -8, trust: 11, lead: -3 },
+                      result: 'The committee accepts the records. Your team pauses shipments to sites it can’t verify.' },
+                    { id: 'tracking', label: 'Track the tracking numbers', hint: '“Every rack has a tracking number. We’re still tracking down some of the numbers.”', effects: { trust: -8 }, pressure: 1,
+                      result: 'The senator enters the form into the record and points to the empty field for the final customer.' },
+                    { id: 'customers', label: 'Follow the reseller chain', hint: '“Our customer sold it to their customer, who sold it to their customer.”', effects: { trust: -8 }, pressure: 1,
+                      result: 'The senator looks at the clerk. “Fine. Put the whole family on the witness list.”' }
+                ],
+                next: 'hearingElvis'
+            },
+
+            hearingElvis: {
+                round: 15, room: 'hearing', title: 'The Elvis question',
+                hearing: { speaker: 'kennedy', name: 'Senator Kennedy' },
+                prompt: 'Senator Kennedy wants to know how you missed the red flags at dinner. “Do you think Elvis is still alive?”',
+                choices: [
+                    { id: 'admit', label: 'Give the committee your timeline', hint: 'Explain when the board learned about the connection and who approved the deal.', effects: { cash: -5, trust: 11 },
+                      result: 'The senator asks for the new approval rules in writing. Your staff sends the draft before lunch.' },
+                    { id: 'elvis', label: 'Run Elvis through due diligence', hint: '“According to our review, yes. He checked ‘I am not a robot.’”', effects: { trust: -10 }, pressure: 1,
+                      result: 'The room laughs. Your legal team does the thing where they look at the ceiling without moving their heads.' },
+                    { id: 'training', label: 'Bring up your security training', hint: '“The quiz asked if I’d watched the video. I passed.”', effects: { trust: -8 }, pressure: 1,
+                      result: 'The senator asks to see the quiz. Your security chief slides down in their seat.' }
+                ],
+                next: game => game.pressure >= 2 ? 'hearingReceipt' : 'hearingCommitment'
+            },
+
+            hearingReceipt: {
+                round: 16, room: 'hearing', title: 'Exhibit A is the receipt',
+                hearing: { speaker: 'crapo', name: 'Senator Crapo' },
+                prompt: 'Senator Crapo projects the dinner receipt next to your calendar. The receipt says “personal.” Your calendar says “customer meeting.” Who approved the reimbursement?',
+                choices: [
+                    { id: 'own', label: 'Hand over the expense records', hint: 'Let auditors check the booking and review the deal.', effects: { cash: -8, trust: 12 },
+                      result: 'The committee gets the meeting notes and the approval record. The board can use both in its review.' },
+                    { id: 'bot', label: 'Blame the expense bot', hint: '“It has a category called executive meals. I assumed that settled it.”', effects: { trust: -12 },
+                      result: 'The senator asks whether the bot was also at dinner. The clip reaches your board before the clerk finishes the transcript.' },
+                    { id: 'recall', label: 'Go with “I don’t recall”', hint: '“Is that my final answer? I don’t recall giving a first one.”', effects: { trust: -14 },
+                      result: 'The clerk reads your first answer back to you. Your chair wants a fresh vote on who should lead Mvidia.' }
+                ],
+                next: 'filing'
+            },
+
+            hearingCommitment: {
+                round: 16, room: 'hearing', title: 'A promise for the record',
+                hearing: { speaker: 'bluntRochester', name: 'Senator Blunt Rochester' },
+                prompt: 'Senator Blunt Rochester asks what you will change by next quarter. The clerk is ready to record a commitment the committee can follow up on.',
+                choices: [
+                    { id: 'verify', label: 'Commit to a published verification schedule', hint: 'Set deadlines for confirming sites and report missed checks to directors.', effects: { cash: -5, trust: 7 },
+                      result: 'The clerk reads back your deadlines. Your compliance lead begins assigning owners before you leave the room.' },
+                    { id: 'report', label: 'Start with a written report to Congress', hint: 'Give the committee a date and put the open issues in writing.', effects: { cash: -2, trust: 4 },
+                      result: 'The committee accepts a date and asks the clerk to schedule a follow-up.' },
+                    { id: 'existing', label: 'Stand by the existing program', hint: 'Keep operations steady and leave the review with outside counsel.', effects: { cash: 4, trust: -5 },
+                      result: 'The senator asks for a date when the program will be tested. The clerk leaves that part of the record blank.' }
+                ],
+                next: 'filing'
+            },
+
+            filing: {
+                round: 17, room: 'office', title: 'The filing deadline',
+                prompt: 'The earnings press release is already out. The separate quarterly filing must explain any gaps in financial controls. Outside counsel is still reviewing who signed off on the cloud order.',
+                choices: [
+                    { id: 'delay', label: 'Announce the delay and explain the gaps', hint: 'Give auditors time and tell investors which controls need work.', effects: { cash: -6, trust: 8 },
+                      result: 'Finance files a late notice. The board gets a list of the approvals it needs to fix and who’s responsible for each one.' },
+                    { id: 'audit', label: 'Pay for a wider independent review', hint: 'Have outside auditors test other major deals for the same gaps.', effects: { cash: -13, trust: 13 },
+                      result: 'Finance files a late notice and brings in outside auditors. They find two other contracts approved through the same process.' },
+                    { id: 'spin', label: 'Keep the investor update focused on sales', hint: 'Publish shipment figures and leave control questions to counsel.', effects: { cash: 9, trust: -10 },
+                      result: 'The sales update helps reassure a few customers. Investors ask when they’ll see the filing and why the update left it out.' }
+                ],
+                next: 'indictment'
+            },
+
+            indictment: {
+                round: 18, room: 'office', title: 'The reseller is charged',
+                prompt: 'Prosecutors allege the reseller helped divert controlled servers. Your board asks how much of your own order you can account for and whether to suspend other sales through the reseller.',
+                arrival: game => {
+                    const deal = game.history.get('dinner').id;
+                    if (deal !== 'fast-track') return distributionUpdates[deal];
+                    if (game.history.get('shipmentRecords').id === 'hold') {
+                        return { text: 'Your shipment hold kept the remaining racks in the warehouse. Finance still has to reconcile the deposit.', effects: { cash: -3, trust: 3 } };
+                    }
+                    if (game.history.get('fleetChecks').id === 'inspect') {
+                        return { text: 'The site inspections give investigators a starting list of serial numbers. Mvidia freezes the unverified orders.', effects: { cash: -5, trust: 1 } };
+                    }
+                    return distributionUpdates[deal];
+                },
+                choices: [
+                    { id: 'suspend', label: 'Suspend the reseller and preserve every record', hint: 'Give investigators the shipment trail and absorb the short-term losses.', effects: { cash: -7, trust: 8 },
+                      result: 'Mvidia freezes the account. The team can now tell customers which racks remain backed by Mvidia service.' },
+                    { id: 'review', label: 'Review each account independently', hint: 'Suspend unverified shipments and keep service on at approved sites.', effects: { cash: -3, trust: 5 },
+                      result: 'Staff quarantine the unresolved shipments and contact customers at the verified sites.' },
+                    { id: 'wait', label: 'Wait until counsel finishes its review', hint: 'Delay a company-wide decision while preserving existing orders.', effects: { cash: 5, trust: -7 },
+                      result: 'Orders remain on the books. Directors ask why the company has no deadline for reviewing the reseller.' }
+                ],
+                next: 'recovery'
+            },
+
+            recovery: {
+                round: 19, room: 'lab', title: 'Plans for the next quarter',
+                prompt: 'A major cloud customer wants tomorrow’s roadmap before it renews. Engineering can focus on getting more work out of current racks or on the next design.',
+                arrival: game => contractUpdates[game.history.get('anchorContract').id](game),
+                choices: [
+                    { id: 'support', label: 'Put engineering on installed racks', hint: 'Pay down support problems and earn confidence before expanding.', effects: { cash: -4, trust: 6, lead: 3 },
+                      result: 'Support clears its oldest incidents and the customer signs a narrower renewal.' },
+                    { id: 'next-gen', label: 'Fund the next generation with a delivery buffer', hint: 'Invest in performance and pencil in time for commissioning.', effects: { cash: -6, trust: 2, lead: 9 },
+                      result: 'The customer signs a letter of intent. Engineering keeps the first production slot open for qualification.' },
+                    { id: 'cash', label: 'Ask for deposits on the existing roadmap', hint: 'Keep more cash available and commit to a slower design cycle.', effects: { cash: 9, trust: -3, lead: -4 },
+                      result: 'The customer pays for a limited reservation while the next rack design loses its first testing window.' }
+                ],
+                next: 'finalReview'
+            },
+
+            finalReview: {
+                round: 20, room: 'board', title: 'The directors vote',
+                prompt: game => game.role === 'on-leave'
+                    ? 'The interim CEO is still running Mvidia. The directors will hear a final case from you before they decide whether to bring you back.'
+                    : 'The board has the records you gave Congress and the filing update. It wants a plan for who signs off on sensitive deals before it votes on your future.',
+                choices: [
+                    { id: 'oversight', label: 'Accept independent oversight', hint: 'Give directors and the compliance chief authority to stop risky deals.', effects: { cash: -5, trust: 11 },
+                      result: 'The directors write the new authority into the proposal. Compliance will report directly to the board.' },
+                    { id: 'roadmap', label: 'Present a phased production plan', hint: 'Make your case with verifiable contracts and delivery dates.', effects: { cash: 11, trust: 3, lead: 7 },
+                      result: 'You walk the directors through the orders Mvidia can fill with the capacity it has.' },
+                    { id: 'control', label: 'Ask for full control again', hint: 'Argue that the founder needs the final word on sales and shipments.', effects: { cash: 5, trust: -12 },
+                      result: 'A few directors like the certainty. The rest ask counsel to stay in the room for the vote.' }
+                ],
+                next: 'verdict'
+            }
+        };
+
+        const launchUpdates = {
+            rush: { text: 'Launch follow-up. Pumps fail at a customer site. Replacements are on you.', effects: { cash: -9, trust: -7 } },
+            pilot: { text: 'Launch follow-up. The pilot catches the cooling issue before the wider rollout.', effects: { trust: 5 } },
+            test: { text: 'Launch follow-up. The lab fix holds, and the next batch runs cooler under load.', effects: { lead: 4 } }
+        };
+
+        const capacityUpdates = {
+            reserve: { text: 'Supply update. Your memory and packaging reservations let you finish the full run of racks.', effects: { cash: 8, lead: 5 } },
+            share: { text: 'Supply update. The smaller allocation comes through, and your first customers get their racks.', effects: { cash: 5 } },
+            wait: { text: 'Supply update. Packaging opens up too late for two of your orders. Both customers ask for their deposits back.', effects: { cash: -6, lead: -4 } }
+        };
+
+        const distributionUpdates = {
+            review: { text: 'Prosecutors charge the reseller’s executives with diverting chips. Your compliance hold kept the disputed order in the warehouse.', effects: { trust: 4 } },
+            public: { text: 'Prosecutors charge the reseller’s executives with diverting chips. Your staff confirms the pilot racks are still at the approved site.', effects: { trust: 2 } },
+            'fast-track': { text: 'Prosecutors charge the reseller’s executives with diverting chips. Mvidia puts the rest of the order on hold and returns part of the deposit.', effects: { cash: -8, trust: -6 } }
+        };
+
+        const contractUpdates = {
+            guarantee: game => game.history.get('capacity').id === 'wait' || game.history.get('qualification').id === 'deadline'
+                ? { text: 'Your guaranteed rollout missed a milestone. The cloud customer claims its service credit.', effects: { cash: -9, trust: -4 } }
+                : { text: 'Your team met the guaranteed delivery dates. The cloud customer releases the final installment.', effects: { cash: 8, trust: 3 } },
+            pilot: () => ({ text: 'The first region passed its tests. The cloud customer is ready to discuss a second site.', effects: { cash: 4, trust: 2 } }),
+            software: () => ({ text: 'The inference software is serving more requests from the same racks. The cloud customer can delay buying more hardware.', effects: { lead: 5, trust: 3 } })
+        };
+
+        const endings = {
+            leader: { title: 'Industry Leader', text: 'The board keeps you in charge. Mvidia has the cash and customer trust to fund its next rack, and this time engineering signs off on the launch date.' },
+            specialist: { title: 'Trusted Specialist', text: 'The board keeps you on as CEO and backs a slower rollout. Mvidia can meet its promises to the customers it already has.' },
+            comeback: { title: 'Back in the CEO Chair', role: 'reinstated', text: 'You lead Mvidia again. The independent review continues, and the directors reserve the right to block deals until they’re satisfied with the new controls.' },
+            interim: { title: 'The Interim CEO Stays', role: 'former', text: 'The directors keep the CFO in charge and start a search for a permanent CEO. Your next invitation from Mvidia is to an interview with outside counsel.' },
+            ousted: { title: 'Board Votes You Out', role: 'former', text: 'The directors hand the company to the CFO. A message from IT arrives before the press release asking you to return your laptop and badge.' }
+        };
+
+        const totalQuestions = scenes.finalReview.round;
+        const chapters = [
+            { through: 5, name: 'The rollout' },
+            { through: 10, name: 'The investigation' },
+            { through: 16, name: 'Washington' },
+            { through: totalQuestions, name: 'The board vote' }
+        ];
+        const resolve = (value, game) => typeof value === 'function' ? value(game) : value;
+        const get = id => document.getElementById(id);
+        const turn = get('turn');
+        const heading = get('turn-title');
+        const decisionResult = get('decision-result');
+        const prompt = get('prompt');
+        const roundLabel = get('round-label');
+        const brief = get('brief');
+        const effectsList = get('effects');
+        const choicePanel = get('choices');
+        const recap = get('recap');
+        const restartButton = get('restart');
+        const menuToggle = get('menu-toggle');
+        const roleStatus = get('role');
+        const scorePanel = get('score-panel');
+        const cover = get('game-cover');
+        const canvas = get('scene-art');
+        const scenePanel = canvas.parentElement;
+        const sceneSpeaker = get('scene-speaker');
+        const pixels = canvas.getContext('2d');
+        const stackedLayout = window.matchMedia('(width < 56rem)');
+
+        let game;
+
+        function startGame() {
+            game = { stats: { ...startingScores }, history: new Map(), pressure: 0, role: 'ceo' };
+            restartButton.hidden = false;
+            cover.hidden = true;
+            canvas.hidden = false;
+            get('ceo-status').hidden = false;
+            updateRole('ceo');
+            openScene('launch');
+        }
+
+        function updateRole(role) {
+            game.role = role;
+            roleStatus.textContent = roleLabels[role];
+            roleStatus.dataset.role = role;
+        }
+
+        function applyEffects(changes) {
+            const applied = [];
+            for (const [stat, delta] of Object.entries(changes)) {
+                const before = game.stats[stat];
+                const after = Math.max(0, Math.min(100, before + delta));
+                game.stats[stat] = after;
+                if (after !== before) applied.push([stat, after - before]);
+            }
+            return applied;
+        }
+
+        function updateScores(scores) {
+            for (const [stat, value] of Object.entries(scores)) {
+                get(stat + '-value').textContent = value;
+                get(stat + '-bar').style.setProperty('--value', value + '%');
+            }
+        }
+
+        function showEffects(changes) {
+            effectsList.replaceChildren();
+            for (const [stat, change] of changes) {
+                const item = document.createElement('li');
+                item.textContent = statNames[stat] + ' ' + (change > 0 ? '+' : '−') + Math.abs(change);
+                if (change < 0) item.className = 'loss';
+                effectsList.append(item);
+            }
+            effectsList.hidden = changes.length === 0;
+        }
+
+        function showBrief(text) {
+            brief.textContent = text || '';
+            brief.hidden = !text;
+        }
+
+        function focusTurn(target, showArtwork = false) {
+            target.focus({ preventScroll: true });
+            const sticky = window.getComputedStyle(scorePanel).position === 'sticky';
+            const topMargin = (sticky ? scorePanel.offsetHeight : 0) + 16;
+            const bounds = target.getBoundingClientRect();
+            if (showArtwork && stackedLayout.matches) {
+                const artBounds = scenePanel.getBoundingClientRect();
+                if (artBounds.top < topMargin || bounds.bottom > window.innerHeight - 16) {
+                    window.scrollBy(0, artBounds.top - topMargin);
+                }
+                return;
+            }
+            if (bounds.top < topMargin || bounds.bottom > window.innerHeight - 16) {
+                window.scrollBy(0, bounds.top - topMargin);
+            }
+        }
+
+        function setAction(label, action) {
+            const button = document.createElement('button');
+            button.className = 'primary-button';
+            button.type = 'button';
+            button.textContent = label;
+            button.addEventListener('click', action);
+            choicePanel.replaceChildren(button);
+        }
+
+        function showChoices(choices) {
+            choicePanel.replaceChildren();
+            choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'choice-button';
+                button.setAttribute('aria-keyshortcuts', String(index + 1));
+
+                const number = document.createElement('span');
+                number.className = 'choice-number';
+                number.setAttribute('aria-hidden', 'true');
+                number.textContent = index + 1;
+
+                const text = document.createElement('span');
+                const label = document.createElement('strong');
+                label.className = 'choice-label';
+                label.textContent = choice.label;
+                const hint = document.createElement('span');
+                hint.className = 'choice-copy';
+                hint.textContent = choice.hint;
+
+                text.append(label, hint);
+                button.append(number, text);
+                button.addEventListener('click', () => makeChoice(index));
+                choicePanel.append(button);
+            });
+        }
+
+        function openScene(id) {
+            const scene = scenes[id];
+            game.sceneId = id;
+            game.phase = 'decision';
+            recap.hidden = true;
+            const chapter = chapters.find(chapter => scene.round <= chapter.through);
+            roundLabel.textContent = 'Question ' + scene.round + ' of ' + totalQuestions + ' · ' + chapter.name;
+            heading.textContent = scene.title;
+            decisionResult.hidden = true;
+            prompt.textContent = resolve(scene.prompt, game);
+
+            const arrival = scene.arrival?.(game);
+            showBrief(arrival?.text || resolve(scene.brief, game));
+            showEffects(arrival ? applyEffects(arrival.effects) : []);
+            updateScores(game.stats);
+            drawRoom(scene.room, scene.hearing);
+            showChoices(scene.choices);
+            focusTurn(heading, true);
+        }
+
+        function makeChoice(index) {
+            if (game?.phase !== 'decision') return;
+            const scene = scenes[game.sceneId];
+            const choice = scene.choices[index];
+            if (!choice) return;
+
+            game.phase = 'outcome';
+            game.pressure += choice.pressure || 0;
+            showEffects(applyEffects(choice.effects));
+            updateScores(game.stats);
+            const role = resolve(choice.role, game);
+            if (role && role !== game.role) {
+                updateRole(role);
+                if (scene.room === 'board') drawRoom(scene.room);
+            }
+            const result = resolve(choice.result, game);
+            game.history.set(game.sceneId, { id: choice.id, label: choice.label, result });
+            showBrief('');
+            decisionResult.textContent = choice.label;
+            decisionResult.hidden = false;
+            prompt.textContent = result;
+
+            const next = resolve(scene.next, game);
+            const final = next === 'verdict';
+            setAction(final ? 'See the board’s decision' : 'Continue', () => {
+                if (final) showEnding();
+                else openScene(next);
+            });
+            focusTurn(decisionResult);
+        }
+
+        function endingFor(game) {
+            const { cash, trust, lead } = game.stats;
+            if (game.role === 'on-leave') {
+                const offeredOversight = game.history.get('finalReview').id === 'oversight';
+                return offeredOversight && trust >= returnTrust && cash >= returnCash ? 'comeback' : 'interim';
+            }
+            if (trust < minimumTrust || cash < minimumCash) return 'ousted';
+            if (game.role === 'reinstated') return 'comeback';
+            if (cash >= 65 && lead >= 68 && trust >= 55) return 'leader';
+            return 'specialist';
+        }
+
+        function boardReason(endingId) {
+            const { cash, trust } = game.stats;
+            if (endingId === 'ousted') {
+                if (cash < minimumCash && trust < minimumTrust) return 'The board cited dwindling cash and falling public trust.';
+                return cash < minimumCash ? 'The board decided the company had too little cash to carry out your plan.'
+                    : 'The board decided you had lost too much public trust to continue.';
+            }
+            if (endingId === 'interim') {
+                if (game.history.get('finalReview').id !== 'oversight') return 'Directors wanted independent oversight before bringing you back.';
+                return cash < returnCash ? 'Directors wanted a stronger cash position before changing leadership again.'
+                    : 'Directors wanted to see public trust recover before bringing you back.';
+            }
+            return '';
+        }
+
+        function showEnding() {
+            game.phase = 'finished';
+            const endingId = endingFor(game);
+            const ending = endings[endingId];
+            if (ending.role && ending.role !== game.role) updateRole(ending.role);
+            roundLabel.textContent = 'The board’s decision';
+            heading.textContent = ending.title;
+            decisionResult.hidden = true;
+            prompt.textContent = ending.text;
+            showBrief(boardReason(endingId));
+            showEffects([]);
+            drawRoom(game.role === 'former' ? 'exit' : 'board');
+
+            const entries = [];
+            for (const [id, choice] of game.history) {
+                const item = document.createElement('li');
+                const decision = document.createElement('strong');
+                decision.textContent = scenes[id].title + ' · ' + choice.label;
+                item.append(decision, choice.result);
+                entries.push(item);
+            }
+            get('history').replaceChildren(...entries);
+            recap.open = false;
+            recap.hidden = false;
+            setAction('Play again', startGame);
+            focusTurn(heading, true);
+        }
+
+        const sceneWidth = 224;
+        const sceneHeight = 134;
+        const castSprites = get('cast-sprites');
+        const directionalSprites = get('directional-sprites');
+        const witnessSprite = get('witness-sprite');
+        const senatorSprites = get('senator-sprites');
+        const senatorListeningSprites = get('senator-listening-sprites');
+        const officeLabArt = get('office-lab-art');
+        const dinnerHearingArt = get('dinner-hearing-art');
+        const hearingArt = get('hearing-art');
+        const boardArt = get('board-art');
+        const interimBoardArt = get('interim-board-art');
+        const exitArt = get('exit-art');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        function interimChairsMeeting(game) {
+            return game?.role === 'on-leave' && game.sceneId !== 'finalReview';
+        }
+
+        // Positions use scene pixels. The foreground outlines trace the edges of the furniture.
+        const rooms = {
+            office: {
+                backdrop: officeLabArt, panel: 0,
+                figures: [['executiveAtTerminal', 158, 127, 74]],
+                foreground: [[0, 107], [156, 107], [156, 93], [176, 94], [200, 96], [224, 96], [224, 134], [0, 134]]
+            },
+            lab: {
+                backdrop: officeLabArt, panel: 1,
+                figures: [['executiveInLab', 116, 95, 68]],
+                floorShadow: [112, 93, 8, 1.5]
+            },
+            dinner: {
+                backdrop: dinnerHearingArt, panel: 0,
+                figures: [['executiveToast', 90, 140, 78], ['clientToast', 134, 140, 78]],
+                foreground: [[0, 109], [74, 109], [74, 108], [103, 108], [104, 105], [112, 105], [113, 109], [130, 109], [131, 104], [140, 104], [141, 109], [224, 109], [224, 134], [0, 134]]
+            },
+            hearing: {
+                backdrop: hearingArt,
+                figures: [['executiveWitness', 167, 126, 58]],
+                floorShadow: [167, 125, 20, 3],
+                foreground: [[110, 100], [117, 96], [151, 96], [152, 98], [150, 104],
+                    [150, 120], [148, 121], [148, 124], [145, 124], [145, 105], [110, 105]]
+            },
+            board: { backdrop: game => interimChairsMeeting(game) ? interimBoardArt : boardArt },
+            exit: { backdrop: exitArt }
+        };
+
+        // Source rectangles enclose the poses on each sprite sheet.
+        const characters = {
+            executiveToast: { image: castSprites, frame: [446, 58, 224, 322] },
+            clientToast: { image: castSprites, frame: [113, 418, 201, 343] },
+            executiveAtTerminal: { image: directionalSprites, frame: [88, 60, 224, 292] },
+            executiveInLab: { image: directionalSprites, frame: [499, 24, 153, 332] },
+            executiveWitness: { image: witnessSprite, frame: [312, 155, 648, 972], mirrored: true },
+            warren: { image: senatorSprites, frame: [114, 10, 184, 366] },
+            kennedy: { image: senatorSprites, frame: [468, 9, 188, 367] },
+            crapo: { image: senatorSprites, frame: [107, 392, 202, 371] },
+            bluntRochester: { image: senatorSprites, frame: [468, 394, 188, 369] }
+        };
+
+        const committeeSeats = [
+            { character: 'warren', x: 46, name: ['WARREN'], listeningFrame: [195, 14, 288, 601] },
+            { character: 'kennedy', x: 89, name: ['KENNEDY'], listeningFrame: [767, 13, 305, 603] },
+            { character: 'crapo', x: 132, name: ['CRAPO'], listeningFrame: [173, 640, 327, 607] },
+            { character: 'bluntRochester', x: 174, name: ['BLUNT', 'ROCHESTER'], listeningFrame: [764, 643, 308, 604] }
+        ];
+
+        let paintedRoom;
+        let hearing;
+        let speakerCue;
+
+        if (pixels) {
+            pixels.scale(canvas.width / sceneWidth, canvas.height / sceneHeight);
+            pixels.imageSmoothingEnabled = false;
+        }
+
+        function drawBackdrop({ backdrop, panel }) {
+            if (!backdrop.complete || !backdrop.naturalWidth) return;
+            const panelHeight = panel === undefined ? backdrop.naturalHeight : backdrop.naturalHeight / 2;
+            pixels.drawImage(backdrop, 0, (panel ?? 0) * panelHeight, backdrop.naturalWidth, panelHeight, 0, 0, sceneWidth, sceneHeight);
+        }
+
+        function clipOutline(outline) {
+            pixels.beginPath();
+            pixels.moveTo(...outline[0]);
+            for (const point of outline.slice(1)) pixels.lineTo(...point);
+            pixels.closePath();
+            pixels.clip();
+        }
+
+        function drawForeground(room, outline) {
+            pixels.save();
+            clipOutline(outline);
+            drawBackdrop(room);
+            pixels.restore();
+        }
+
+        function drawSprite({ image, frame, mirrored }, centerX, baseY, height) {
+            if (!image.complete || !image.naturalWidth) return;
+            const width = Math.round(height * frame[2] / frame[3]);
+            const x = Math.round(centerX - width / 2);
+            if (mirrored) {
+                pixels.save();
+                pixels.translate(x * 2 + width, 0);
+                pixels.scale(-1, 1);
+            }
+            pixels.drawImage(image, ...frame, x, baseY - height, width, height);
+            if (mirrored) pixels.restore();
+        }
+
+        function drawCommittee(room) {
+            for (const seat of committeeSeats) {
+                const sprite = seat.character === hearing?.speaker || !senatorListeningSprites.naturalWidth
+                    ? characters[seat.character]
+                    : { image: senatorListeningSprites, frame: seat.listeningFrame };
+                drawSprite(sprite, seat.x, 75, 57);
+            }
+            drawForeground(room, [[0, 52], [224, 52], [224, 82], [0, 82]]);
+            for (const seat of committeeSeats) {
+                const speaking = seat.character === hearing?.speaker;
+                pixels.fillStyle = speaking ? '#e8c68f' : '#382a2a';
+                pixels.fillRect(seat.x - 18, 54, 36, 10);
+                pixels.fillStyle = speaking ? '#2c211a' : '#fff0d4';
+                pixels.font = 'bold 5.4px monospace';
+                pixels.textAlign = 'center';
+                pixels.textBaseline = 'middle';
+                seat.name.forEach((line, index) => {
+                    const baseline = seat.name.length === 1 ? 59 : 56.5 + index * 5;
+                    pixels.fillText(line, seat.x, baseline, 34);
+                });
+            }
+        }
+
+        function drawFloorShadow([x, y, radiusX, radiusY]) {
+            pixels.fillStyle = 'rgba(7, 14, 23, 0.34)';
+            pixels.beginPath();
+            pixels.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+            pixels.fill();
+        }
+
+        function paintRoom(room) {
+            if (!pixels) return;
+            const scene = rooms[room];
+            const backdrop = resolve(scene.backdrop, game);
+            const stage = { backdrop, panel: scene.panel };
+            const figures = scene.figures ?? [];
+            const assets = [backdrop, ...figures.map(([character]) => characters[character].image)];
+            if (room === 'hearing') assets.push(senatorSprites, senatorListeningSprites);
+
+            pixels.fillStyle = '#192635';
+            pixels.fillRect(0, 0, sceneWidth, sceneHeight);
+            const loading = assets.some(image => !image.complete);
+            if (loading || !backdrop.naturalWidth) {
+                pixels.fillStyle = '#c0cfd1';
+                pixels.font = 'bold 8px monospace';
+                pixels.textAlign = 'center';
+                pixels.textBaseline = 'middle';
+                pixels.fillText(loading ? 'Loading scene…' : 'Scene art unavailable', sceneWidth / 2, sceneHeight / 2);
+                return;
+            }
+            drawBackdrop(stage);
+            if (room === 'hearing') drawCommittee(stage);
+            if (scene.floorShadow) drawFloorShadow(scene.floorShadow);
+            for (const [character, ...position] of figures) drawSprite(characters[character], ...position);
+            if (scene.foreground) drawForeground(stage, scene.foreground);
+        }
+
+        function drawRoom(room, nextHearing) {
+            const speakerChanged = nextHearing?.speaker !== hearing?.speaker;
+            speakerCue?.cancel();
+            paintedRoom = room;
+            hearing = nextHearing;
+            const [label, description] = locations[room];
+            get('location').textContent = label;
+            canvas.setAttribute('aria-label', room === 'board' && interimChairsMeeting(game)
+                ? 'The interim CEO leads the discussion while the founder remains seated at the head of the table.' : description);
+            sceneSpeaker.textContent = hearing?.name ?? '';
+            sceneSpeaker.hidden = !hearing;
+
+            paintRoom(room);
+            if (hearing && speakerChanged && !reduceMotion.matches) {
+                speakerCue = sceneSpeaker.animate?.([{ opacity: 0.7 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+            }
+        }
+
+        reduceMotion.addEventListener('change', () => {
+            if (reduceMotion.matches) speakerCue?.cancel();
+        });
+
+        function repaintCurrentRoom() {
+            if (paintedRoom) paintRoom(paintedRoom);
+        }
+
+        for (const image of get('game-artwork').querySelectorAll('img')) {
+            image.addEventListener('load', repaintCurrentRoom);
+            image.addEventListener('error', repaintCurrentRoom);
+        }
+
+        menuToggle.hidden = false;
+        menuToggle.addEventListener('click', () => {
+            const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+            menuToggle.setAttribute('aria-expanded', String(!expanded));
+        });
+
+        get('start').addEventListener('click', startGame);
+        restartButton.addEventListener('click', startGame);
+        turn.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            if (game?.phase === 'decision' && ['1', '2', '3'].includes(event.key)) {
+                event.preventDefault();
+                makeChoice(Number(event.key) - 1);
+            }
+            if (game?.phase === 'outcome' && event.target === decisionResult && event.key === 'Enter') {
+                event.preventDefault();
+                choicePanel.firstElementChild.click();
+            }
+        });
+
+        updateScores(startingScores);
+    </script>
+</body>
+</html>
